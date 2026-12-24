@@ -22,6 +22,8 @@
     "pack:mac:intel": "electron-builder --mac dir --x64 && node tools/verify-mac-signature.cjs --arch x64",
     "pack:mac:signed": "test -n \"$WAVBOUNCE_SIGN_IDENTITY\" && electron-builder --mac dir --arm64 \"-c.mac.identity=$WAVBOUNCE_SIGN_IDENTITY\" && node tools/verify-mac-signature.cjs --require-certificate",
     "pack:mac:intel:signed": "test -n \"$WAVBOUNCE_SIGN_IDENTITY\" && electron-builder --mac dir --x64 \"-c.mac.identity=$WAVBOUNCE_SIGN_IDENTITY\" && node tools/verify-mac-signature.cjs --arch x64 --require-certificate",
+    "release:mac": "node tools/release-mac.cjs",
+    "launch:check": "node tools/launch-check.cjs",
     "pack:windows": "electron-builder --win nsis zip --x64",
     "test:apple": "node tests/native-audio-integration.cjs",
     "test:discovery": "node tests/discovery-audio-integration.cjs",

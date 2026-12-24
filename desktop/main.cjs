@@ -6,9 +6,10 @@ const QRCode=require('qrcode');
 const {RelayNetwork}=require('./network.cjs');
 const {ReceiverHub}=require('./receiver-hub.cjs');
 const {Entitlement}=require('./entitlement.cjs');
+const {purchaseUrl}=require('./store.cjs');
 const {parseLink}=require('../shared/protocol.cjs');
 const testing=process.env.RELAY_TEST==='1';
-const PURCHASE_URL='';
+const STORE=purchaseUrl();
 if(process.env.RELAY_PROFILE)app.setPath('userData',path.resolve(process.env.RELAY_PROFILE));
 app.setName('WavBounce');
 let win,network,hub,entitlement,armedUntil=0,blocker,quitting=false;
@@ -54,14 +55,14 @@ app.whenReady().then(async()=>{
     try {const sources=await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:0,height:0}});if(!sources.length)throw new Error('No display available.');callback({video:sources[0],audio:'loopback'});}
     catch {callback({});}
   });
-  handle('relay:init',async()=>({...await initialized,platform:process.platform,version:app.getVersion(),testing,saved:await readSaved(),devices:network.devices(),discovery:network.discoveryStatus,listeners:network.listenerDevices(),sources:hub.snapshot(),license:entitlement.state(),purchaseAvailable:Boolean(PURCHASE_URL)}));
+  handle('relay:init',async()=>({...await initialized,platform:process.platform,version:app.getVersion(),testing,saved:await readSaved(),devices:network.devices(),discovery:network.discoveryStatus,listeners:network.listenerDevices(),sources:hub.snapshot(),license:entitlement.state(),purchaseAvailable:Boolean(STORE)}));
   handle('relay:arm',()=>{armedUntil=Date.now()+10000;return true;});
   handle('relay:license-activate',async key=>{
     if(typeof key!=='string'||!key.trim()||key.length>4096)throw new Error('Paste your WavBounce Pro license key.');
     const state=await entitlement.activate(key.trim());network.emitListeners();hub.changed();return state;
   },{serial:true});
   handle('relay:license-remove',async()=>{const state=await entitlement.remove();network.emitListeners();hub.changed();return state;},{serial:true});
-  handle('relay:license-buy',()=>{if(!PURCHASE_URL)return false;shell.openExternal(PURCHASE_URL);return true;});
+  handle('relay:license-buy',()=>{if(!STORE)return false;shell.openExternal(STORE);return true;});
   handle('relay:check-link',link=>{parseLink(link);return true;});
   handle('relay:share',async options=>{await initialized;if(hub.sessions.size)throw new Error('Stop listening before sharing audio.');return pairData(await network.share(options&&typeof options.host==='string'?{host:options.host}:{}));},{serial:true});
   handle('relay:address',async host=>{if(network.role!=='send')throw new Error('Start sharing first.');return pairData(network.links(host));});

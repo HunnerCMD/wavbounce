@@ -15,6 +15,13 @@ function run(command, args) {
   return `${result.stdout || ''}${result.stderr || ''}`;
 }
 
+// Both must hold: the ticket is stapled (opens offline) and Gatekeeper accepts it as notarized.
+function isNotarized(app) {
+  const staple = spawnSync('xcrun', ['stapler', 'validate', app], { encoding: 'utf8' });
+  const gate = spawnSync('spctl', ['--assess', '--type', 'execute', '--verbose=2', app], { encoding: 'utf8' });
+  return staple.status === 0 && gate.status === 0 && `${gate.stdout || ''}${gate.stderr || ''}`.includes('Notarized Developer ID');
+}
+
 function verifyMacApp(app, architecture = 'arm64') {
   assert.equal(process.platform, 'darwin', 'Mac signature verification requires macOS.');
   assert.ok(['arm64', 'x64'].includes(architecture), 'Expected Mac architecture arm64 or x64.');
@@ -31,7 +38,8 @@ function verifyMacApp(app, architecture = 'arm64') {
     const architectures = run('lipo', ['-archs', path.join(app, binary)]).trim().split(/\s+/);
     assert.deepEqual(architectures, [expectedMachArchitecture], `Unexpected architecture in ${binary}.`);
   }
-  return { version, architecture, minimumSystemVersion, signatureValid: true, hardenedRuntime: true, signing: info.includes('Signature=adhoc') ? 'ad-hoc' : 'certificate', notarizationVerified: false };
+  const notarized = info.includes('Authority=Developer ID Application') && isNotarized(app);
+  return { version, architecture, minimumSystemVersion, signatureValid: true, hardenedRuntime: true, signing: info.includes('Signature=adhoc') ? 'ad-hoc' : 'certificate', notarizationVerified: notarized };
 }
 
 function verifyMacZip(zip, architecture = 'arm64') {
@@ -51,6 +59,8 @@ if (require.main === module) {
     const args = process.argv.slice(2);
     const requireCertificate = args.includes('--require-certificate');
     if (requireCertificate) args.splice(args.indexOf('--require-certificate'), 1);
+    const requireNotarized = args.includes('--require-notarized');
+    if (requireNotarized) args.splice(args.indexOf('--require-notarized'), 1);
     let architecture = 'arm64';
     const archFlag = args.indexOf('--arch');
     if (archFlag !== -1) {
@@ -62,6 +72,7 @@ if (require.main === module) {
     const target = args[0] || path.resolve(root, process.env.WAVBOUNCE_RELEASE_DIR || pkg.build.directories.output, architecture === 'x64' ? 'mac/WavBounce.app' : 'mac-arm64/WavBounce.app');
     const result = target.endsWith('.zip') ? verifyMacZip(path.resolve(target), architecture) : verifyMacApp(path.resolve(target), architecture);
     assert.ok(!requireCertificate || result.signing === 'certificate', 'Expected a certificate-signed build (set WAVBOUNCE_SIGN_IDENTITY) but the app is ad-hoc signed.');
+    assert.ok(!requireNotarized || result.notarizationVerified, 'Expected a notarized Developer ID build with a stapled ticket.');
     console.log(JSON.stringify({ target, ...result }, null, 2));
   } catch (error) {
     console.error(error.message);

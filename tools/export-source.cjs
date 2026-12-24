@@ -6,7 +6,7 @@ const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('n
  await fs.mkdir(path.join(root,'.build'),{recursive:true});
  const destination=await fs.mkdtemp(path.join(root,'.build',`public-source-${version}-`));
  const roots=['desktop','shared','assets','apple/RelayAudio','.github','tests'];
- const files=['LICENSE','package.json','package-lock.json','.gitignore','README.md','THIRD-PARTY.md','CONTRIBUTING.md','SECURITY.md','apple/project.yml','apple/Info.plist','docs/PROTOCOL.md','docs/ACCEPTANCE.md','docs/MIXER.md','tools/prepare-icons.py','tools/verify-release.cjs','tools/verify-mac-signature.cjs','tools/export-source.cjs','tools/issue-license.cjs'];
+ const files=['LICENSE','package.json','package-lock.json','.gitignore','README.md','THIRD-PARTY.md','CONTRIBUTING.md','SECURITY.md','apple/project.yml','apple/Info.plist','docs/PROTOCOL.md','docs/ACCEPTANCE.md','docs/MIXER.md','tools/prepare-icons.py','tools/verify-release.cjs','tools/verify-mac-signature.cjs','tools/export-source.cjs','tools/issue-license.cjs','tools/release-mac.cjs','tools/launch-check.cjs','docs/RELEASING.md'];
  const manifest=[];
  async function copy(relative){const source=path.join(root,relative),stat=await fs.lstat(source);if(stat.isSymbolicLink())throw new Error(`Symlink excluded: ${relative}`);if(stat.isDirectory()){for(const entry of await fs.readdir(source))await copy(path.join(relative,entry));return;}
   if(!/\.(cjs|js|json|md|html|css|ttf|woff2|txt|png|ico|icns|swift|plist|yml|py)$/.test(relative)&&relative!=='.gitignore'&&relative!=='LICENSE')throw new Error(`Unexpected source type: ${relative}`);

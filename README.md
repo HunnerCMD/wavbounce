@@ -42,7 +42,7 @@ After that, choose **Reconnect** on the listener whenever the source is sharing.
 
 Free never lowers audio quality or interrupts a working connection to show an upgrade prompt. Security works the same on both tiers. Adding a second listener or source is where Pro comes in: the new attempt gets a clear "WavBounce Pro is needed…" message and the existing connection keeps playing.
 
-WavBounce Pro is a planned one-time $9.99 USD unlock. It's checked entirely offline against a signed license key, with no account and no server call. Purchases aren't open yet, so the app shows "Pro purchases open soon." To activate a key you already have, open **WavBounce Pro** in the app, paste the `WB1-…` key and choose **Activate**.
+WavBounce Pro is a planned one-time $9.99 USD unlock. It's checked entirely offline against a signed license key, with no account and no server call. Purchases aren't open yet, so the app shows "Pro purchases open soon." To activate a key you already have, open **WavBounce Pro** in the app, paste your license key and choose **Activate**.
 
 WavBounce is open source under the MIT license, so you're free to build it yourself. Buying Pro supports development.
 
@@ -115,6 +115,8 @@ macOS ties the Screen & System Audio Recording permission to the app's signature
 ```sh
 WAVBOUNCE_SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" npm run pack:mac:signed
 ```
+
+To cut a public release or open Pro sales, follow [docs/RELEASING.md](docs/RELEASING.md). `npm run launch:check` lists what's left.
 
 ### Integration tests
 
