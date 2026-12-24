@@ -24,6 +24,7 @@ class Entitlement extends EventEmitter {
     return this.state();
   }
   async activate(key){
+    key=License.normalize(key);
     const result=License.verify(key,this.publicKey);
     if(!result.valid)throw new Error(result.reason);
     await fs.mkdir(path.dirname(this.file),{recursive:true});
